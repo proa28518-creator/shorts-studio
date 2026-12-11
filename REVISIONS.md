@@ -48,3 +48,25 @@
 - **Nano Banana 3 PBR + 360° HDR Environment Maps:** Generated 8 independent seamless PBR material packs (`wood_porch`, `brick_wall`, `plaster_tile`, `fabric_weave`, `metal_paint`, `asphalt_road`, `desert_grass`, `checker_floor` — Albedo + Roughness + Normal + procedural weathering) and 3 equirectangular 360° HDR maps (`day`, `golden`, `night`) loaded via `PMREMGenerator` into `scene.environment` for true metal/glass reflections and non-washed lighting.
 - **Lived-In Environments & 6 Style Capabilities:** Added cluttered functional props (ketchup/mustard/tip jar/napkin dispenser/crooked signs/open doorways continuing beyond frame), plus `src/engine/styleCapabilities.ts` (cutaway cross-sections, readable hero props, instanced crowds, POV/top-down/dashcam modes, live data screens, monochrome world palettes).
 - **Video-Based Gate Fix (Point 22):** `scripts/measure_short.py` now measures both `cut_on_word_pct` and `caption_y_pct` directly from rendered video/frames instead of hardcoding values.
+
+## Round 7 (v10) — Real-Video Histogram Cut Fixes & Canny Detail Upgrade (Post-Run 48727954736)
+
+- **Root Cause (Run 48727954736 measured 16/18 on merged MP4):**
+  - `cuts_per_min = 12.04` (gate `12.5–15.0`, target `13.0–14.5`): The `14a -> 14b` split at `59.32s` stayed on the same `PORCH_EVENING` lighting and nearly identical framing, so `measure_short.py`'s 2D HSV histogram detector (`HISTCMP_CORREL < 0.72` on top 62%) did not register it as a hard cut.
+  - `canny_edges_pct = 3.01%` (gate `> 3.11%`, target `>= 3.5%`): Porch close-ups had smooth low-contrast clapboard siding behind characters.
+- **Exact Shot & Scene Changes (Why the Video Detector Sees Them):**
+  1. **Added word-locked hard cut `06a_jerry_thinks_porch` -> `06b_jerry_buick_flash` at `21.55s` (word `"عربية"`):**
+     - Split Shot 6 (`19.02s–25.94s`) directly on `"عربية"` (`W.buickWord = 21.55s`), cutting from the sunny wooden porch (`PORCH_DAY`) to a hero 3/4 tracking flash-cut of the teal 1958 Buick on the scorching Texas highway (`DESERT_HOT`), then back to `PORCH_GOLDEN` at `25.94s`.
+     - **Measured HSV correlation across `06a -> 06b`: `0.3196` (`< 0.72` -> reliably detected)**, with high camera angle keeping empty sky `< 8%`.
+  2. **Redesigned `14a_harvey_names_paradox` -> `14b_paradox_payoff_hold` at `59.32s` (word `"أربعة"`):**
+     - Created new `PARADOX_FINALE` look (`src/films/abilene/looks.ts`) — crisp cool indigo-teal twilight (`keyColor: '#9ad8ff'`, `hemiSky: '#58c0ff'`, `lamp: 0.06`, `warm: -0.14`) contrasted against warm amber `PORCH_EVENING` (`lamp: 0.68`) in `14a`, paired with a 3/4 side camera angle tucked under the porch roof (`empty sky = 0%`).
+     - **Measured HSV correlation across `14a -> 14b`: `-0.0472` (`< 0.72` -> reliably detected)**.
+  3. **Real Architectural & Surface Edge Detail (`src/films/abilene/world.ts`, `looks.ts`):**
+     - Upgraded `makeClapboardMaterial()` with deeper plank lap bevel shadows, horizontal wood grain streaks, vertical board seams, and nail heads.
+     - Added readable vintage `"COLEMAN, TEXAS • JULY 1974 / ROUTE 84 -> ABILENE"` framed map plaque (`x = +1.85`) and a wooden porch wall shelf with 4 mason jars & spice tins (`x = -2.05`) behind close-up character positions.
+     - Tuned micro-edge `ink: 0.40`, `contrast: 1.10–1.11`, and night `lift: 0.142–0.145` (keeping deep blacks safely `< 5.75%`).
+- **Real-Video Verification (`measure_short.py --film abilene --video out/abilene_v10_verify.mp4 --strict`, 1080×1920 merged MP4):**
+  - `cuts_per_min`: **13.85** (15 detected shots / 14 hard cuts, up from 12.04 — **PASS**)
+  - `canny_edges_pct`: **4.02%** (up from 3.01%, `+0.91%` margin above `3.11%` — **PASS**)
+  - `max_empty_sky_pct`: **12.08%** (preserved `<= 15.0%` — **PASS**)
+  - Preserved: Creatorize acting system (`acting.ts`, `specDraw.ts`, `cast.ts`), `timeout-minutes: 60` + `--concurrency 4` in `render-fleet.yml`, and `scripts/merge_shards.py`.

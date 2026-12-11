@@ -188,18 +188,31 @@ function makeClapboardMaterial(): THREE.MeshStandardMaterial {
     c.fillStyle = '#efe3c8';
     c.fillRect(0, 0, 512, 512);
     const rr = rng(221);
-    for (let y = 0; y < 512; y += 32) {
-      const shade = Math.floor((rr() - 0.5) * 14);
-      c.fillStyle = `rgb(${238 + shade},${225 + shade},${198 + shade})`;
-      c.fillRect(0, y, 512, 30);
-      c.fillStyle = 'rgba(72,48,30,0.34)';
-      c.fillRect(0, y + 29, 512, 3);
-      c.fillStyle = 'rgba(255,252,244,0.35)';
+    for (let y = 0; y < 512; y += 28) {
+      const shade = Math.floor((rr() - 0.5) * 18);
+      c.fillStyle = `rgb(${236 + shade},${222 + shade},${194 + shade})`;
+      c.fillRect(0, y, 512, 26);
+      // Crisp horizontal wood grain streaks for real tactile texture
+      for (let g = 0; g < 4; g++) {
+        c.fillStyle = `rgba(110,78,48,${0.10 + rr() * 0.12})`;
+        c.fillRect(0, y + 4 + g * 5, 512, 1.5);
+      }
+      // Deep plank lap shadow + bright top lip
+      c.fillStyle = 'rgba(46,28,16,0.68)';
+      c.fillRect(0, y + 24, 512, 4);
+      c.fillStyle = 'rgba(255,252,244,0.52)';
       c.fillRect(0, y, 512, 2);
+      // Vertical board seam + nails
+      const jx = Math.floor(rr() * 440) + 36;
+      c.fillStyle = 'rgba(54,34,20,0.55)';
+      c.fillRect(jx, y, 2, 26);
+      c.fillStyle = 'rgba(42,26,14,0.65)';
+      c.fillRect(jx - 6, y + 8, 3, 3);
+      c.fillRect(jx + 6, y + 16, 3, 3);
     }
   });
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 2);
+  tex.repeat.set(3.5, 2.4);
   return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78 });
 }
 
@@ -797,6 +810,54 @@ export function buildWorld(scene: THREE.Scene): World {
   const ragMat = pbrMaterial('fabric_weave', { repeat: [2, 2], tint: '#d4c4a2', roughness: 0.9 });
   const paperMat = new THREE.MeshStandardMaterial({ color: '#e8e0cc', roughness: 0.85 });
   box(0.28, 0.012, 0.22, paperMat, porch, -0.35, 1.168, 1.32, false).rotation.y = 0.34; // scattered newspaper
+  // v10 Real-world lived-in porch wall details (readable vintage Texas map plaque + wooden wall shelf & jars)
+  const mapTex = signTex(320, 420, (c) => {
+    c.fillStyle = '#f6ecd2';
+    c.fillRect(0, 0, 320, 420);
+    c.strokeStyle = '#3c2618';
+    c.lineWidth = 10;
+    c.strokeRect(10, 10, 300, 400);
+    c.fillStyle = '#b63424';
+    c.fillRect(22, 22, 276, 56);
+    c.fillStyle = '#fff8ea';
+    c.font = '900 26px Inter, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('COLEMAN, TEXAS', 160, 58);
+    c.fillStyle = '#2c241c';
+    c.font = '800 22px Inter, sans-serif';
+    c.fillText('JULY 1974', 160, 114);
+    // Stylized road route graphic
+    c.strokeStyle = '#c84228';
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(64, 290);
+    c.quadraticCurveTo(150, 220, 256, 175);
+    c.stroke();
+    c.fillStyle = '#1e2836';
+    c.beginPath(); c.arc(64, 290, 9, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(256, 175, 9, 0, Math.PI * 2); c.fill();
+    c.font = '800 20px Inter, sans-serif';
+    c.fillText('ROUTE 84 -> ABILENE', 160, 345);
+    c.fillStyle = '#5a4230';
+    c.font = '700 18px Inter, sans-serif';
+    c.fillText('85 KM • NO SHADE', 160, 378);
+  });
+  signBox(0.76, 0.98, 0.05, mapTex, woodDark, porch, 1.85, 2.24, -0.74, 0.0);
+  // Wooden porch shelf with mason jars & tin cans
+  box(0.92, 0.06, 0.22, woodDark, porch, -2.05, 1.82, -0.66, false);
+  const jarMat = new THREE.MeshStandardMaterial({ color: '#c4e4ea', roughness: 0.22, metalness: 0.15 });
+  const tinMat = new THREE.MeshStandardMaterial({ color: '#c84832', roughness: 0.45, metalness: 0.35 });
+  const jarGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.16, 12);
+  const lidGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.025, 12);
+  for (let j = 0; j < 4; j++) {
+    const jx = -2.35 + j * 0.20;
+    const m = new THREE.Mesh(jarGeo, j % 2 === 0 ? jarMat : tinMat);
+    m.position.set(jx, 1.93, -0.65);
+    porch.add(m);
+    const lid = new THREE.Mesh(lidGeo, darkMetal);
+    lid.position.set(jx, 2.02, -0.65);
+    porch.add(lid);
+  }
     box(0.18, 0.015, 0.15, ragMat, porch, 0.72, 1.17, 1.28, false).rotation.y = -0.45; // folded porch rag
   // RULE 1 (360-degree Complete World): Full porch side railings, roof ceiling planks, open doorway room interior, and ranch fence extending beyond frame
   box(0.14, 0.92, 3.6, woodPorch, porch, -4.1, 0.82, 0.95);

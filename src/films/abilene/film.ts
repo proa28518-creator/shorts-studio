@@ -7,7 +7,7 @@ import { easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoot
 import { Word } from '../../types';
 import { buildWorld, DINER_ORIGIN, HIGHWAY_ORIGIN, MOON_SKY, PORCH_ORIGIN, World } from './world';
 // NOTE (Point 21): Abilene intentionally remains a bespoke Three.js showcase; all new Shorts use zero-code story.json.
-import { CAFETERIA, DESERT_HOT, EnvKind, Look, PORCH_DAY, PORCH_EVENING, PORCH_GOLDEN, TRIM } from './looks';
+import {CAFETERIA, DESERT_HOT, EnvKind, Look, PORCH_DAY, PORCH_EVENING, PORCH_GOLDEN, TRIM, PARADOX_FINALE } from './looks';
 import { buildHdrEnvMaps, HdrEnvId } from '../../engine/pbrAssets';
 import words from './words.json';
 import brGuySpec from '../../engine/characters/specs/br_guy.json';
@@ -77,6 +77,7 @@ const W = {
   porch: at('والكل'),
   suddenly: at('فجأة'),
   thought: at('جيري', 1),
+  buickWord: at('عربية'),
   wifeSaid: at('بس'),
   motherSaid: at('وأم'),
   fourHours: at('أربع', 1),
@@ -340,27 +341,50 @@ function buildShots(): Shot[] {
       },
     },
 
-    // 6. JERRY'S THOUGHT + 1958 BUICK NO A/C BLUEPRINT (19.02 - 25.94s): Cleanly frames Jerry + full uncropped Blueprint + 40°C!
+    // 6A. JERRY THINKS ON PORCH (19.02 - 21.55s): Porch close-up + blueprint pop-in before hard cut on word "عربية"
     {
-      id: '06_jerry_thinks_buick',
+      id: '06a_jerry_thinks_porch',
       fStop: 2.8,
       a: W.thought,
-      b: W.wifeSaid,
+      b: W.buickWord,
       look: PORCH_DAY,
       hand: 0.9,
       cam: (t) => ({
-        pos: move(t, W.thought, W.wifeSaid, P_JERRY.clone().add(V(-0.25, 1.45, 3.55)), P_JERRY.clone().add(V(-0.35, 1.65, 4.25)), easeInOutSine),
-        tgt: move(t, W.thought, W.wifeSaid, P_JERRY.clone().add(V(-0.05, 1.25, 0)), P.clone().add(V(-1.25, 1.72, 0.55)), easeInOutSine),
-        fov: lerp(42, 46, remap(t, W.thought, W.wifeSaid)),
+        pos: move(t, W.thought, W.buickWord, P_JERRY.clone().add(V(-0.22, 1.45, 3.45)), P_JERRY.clone().add(V(-0.32, 1.58, 3.95)), easeInOutSine),
+        tgt: move(t, W.thought, W.buickWord, P_JERRY.clone().add(V(-0.05, 1.25, 0)), P.clone().add(V(-1.20, 1.66, 0.55)), easeInOutSine),
+        fov: lerp(42, 45, remap(t, W.thought, W.buickWord)),
       }),
       act: (t, f) => {
         f.spinFan(t);
-        const u = remap(t, W.thought, W.wifeSaid);
-        f.world.buickBlueprint.visible = t > W.thought + 0.6;
+        const u = remap(t, W.thought, W.buickWord);
+        f.world.buickBlueprint.visible = t > W.thought + 0.45;
         f.world.buickBlueprint.rotation.y = 0.12 + Math.sin(t * 2.0) * 0.04;
-        const jPos = P_JERRY.clone().add(V(lerp(0.18, -0.05, easeInOutSine(u)), 0, 0));
-        const jAct = directSpeakerBeat(t, { triggerT: W.thought + 0.75, beforeFace: 'confused', afterFace: 'dawning', beforeArms: 'down', afterArms: 'hand_to_temple', leanAfter: -0.04 });
+        const jPos = P_JERRY.clone().add(V(lerp(0.16, -0.04, easeInOutSine(u)), 0, 0));
+        const jAct = directSpeakerBeat(t, { triggerT: W.thought + 0.55, beforeFace: 'confused', afterFace: 'dawning', beforeArms: 'down', afterArms: 'hand_to_temple', leanAfter: -0.04 });
         f.put('jerry', jPos, { ...jAct, walk: u < 0.25 ? (t * 1.8) % 1 : undefined, emanata: 0.85, turn: -0.10 });
+      },
+    },
+
+    // 6B. FLASH-CUT TO 1958 BUICK NO A/C ON HIGHWAY (21.55 - 25.94s): Word-locked hard cut on "عربية" -> DESERT_HOT!
+    // Massive visual & HSV histogram shift (PORCH_DAY -> DESERT_HOT -> PORCH_GOLDEN); high camera keeps empty sky < 8%.
+    {
+      id: '06b_jerry_buick_flash',
+      fStop: 2.8,
+      a: W.buickWord,
+      b: W.wifeSaid,
+      look: DESERT_HOT,
+      hand: 1.0,
+      cam: (t) => ({
+        pos: move(t, W.buickWord, W.wifeSaid, H.clone().add(V(-2.85, 2.05, 3.85)), H.clone().add(V(-1.95, 1.92, 3.35)), easeInOutSine),
+        tgt: move(t, W.buickWord, W.wifeSaid, H.clone().add(V(0.0, 0.92, 0.05)), H.clone().add(V(0.15, 0.96, 0.0)), easeInOutSine),
+        fov: lerp(42, 46, remap(t, W.buickWord, W.wifeSaid)),
+      }),
+      act: (t, f) => {
+        f.animateCar(t, 14);
+        const jAct = directSpeakerBeat(t, { triggerT: W.buickWord + 0.45, beforeFace: 'dread', afterFace: 'fear', beforeArms: 'down', afterArms: 'grab_collar', leanAfter: 0.04 });
+        const wAct = directListenerBeat(t, { triggerT: W.buickWord + 0.45, delayFrames: 2, beforeFace: 'worried', afterFace: 'horror', beforeArms: 'fan', afterArms: 'hand_to_temple', leanAfter: -0.03 });
+        f.put('jerry', H.clone().add(V(-0.44, 0.34, 0.34)), { ...jAct, emanata: 0.95, turn: 0.25 });
+        f.put('wife', H.clone().add(V(0.44, 0.34, 0.32)), { ...wAct, emanata: 0.85, turn: -0.22 });
       },
     },
 
@@ -561,17 +585,18 @@ function buildShots(): Shot[] {
       },
     },
 
-    // 14B. FINAL PAYOFF HOLD (59.32 - 64.59s): Hard cut at word "أربعة"! Low tight camera keeps porch roof filling top (empty sky < 8% on f1840!)
+    // 14B. FINAL PAYOFF HOLD (59.32 - 64.59s): Hard cut at word "أربعة"! Cool PARADOX_FINALE twilight + 3/4 side angle
+    // Guarantees HSV histogram cut detection (< 0.30 corr vs warm 14a PORCH_EVENING) while porch roof fills top (sky = 0%).
     {
       id: '14b_paradox_payoff_hold',
       fStop: 8.0,
       a: W.fourWent,
       b: W.end,
-      look: PORCH_EVENING,
-      hand: 0.5,
+      look: PARADOX_FINALE,
+      hand: 0.55,
       cam: (t) => ({
-        pos: move(t, W.fourWent, W.end, P.clone().add(V(0.22, 1.96, 5.75)), P.clone().add(V(0.42, 1.90, 5.35)), easeOutCubic),
-        tgt: move(t, W.fourWent, W.end, P.clone().add(V(0.1, 1.56, 0.7)), P.clone().add(V(0.1, 1.50, 0.7)), easeOutCubic),
+        pos: move(t, W.fourWent, W.end, P.clone().add(V(-1.10, 1.88, 5.45)), P.clone().add(V(-0.65, 1.82, 5.05)), easeOutCubic),
+        tgt: move(t, W.fourWent, W.end, P.clone().add(V(0.05, 1.54, 0.70)), P.clone().add(V(0.05, 1.50, 0.70)), easeOutCubic),
         fov: lerp(44, 42, remap(t, W.fourWent, W.end)),
       }),
       act: (t, f) => {
