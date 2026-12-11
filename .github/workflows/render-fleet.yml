@@ -110,22 +110,10 @@ jobs:
       - name: Merge Shards Seamlessly with FFmpeg
         run: |
           FILM_LOWER=$(echo "${{ inputs.film }}" | tr '[:upper:]' '[:lower:]')
-          mkdir -p "out/$FILM_LOWER"
-          python3 - << 'PYEOF'
-          import glob, os, sys
-          shards = sorted(glob.glob('out/shards_download/**/shard_*.mp4', recursive=True))
-          expected = int(os.environ.get('EXPECTED_SHARDS', '20'))
-          print(f'Found {len(shards)} / {expected} shards:', [os.path.basename(s) for s in shards])
-          if len(shards) != expected:
-              sys.exit(f'ERROR: Expected {expected} shards, got {len(shards)}')
-          with open('concat_list.txt', 'w') as f:
-              for s in shards:
-                  f.write(f"file '{os.path.abspath(s)}'\n")
-          PYEOF
-          ffmpeg -y -f concat -safe 0 -i concat_list.txt -c copy -movflags +faststart "out/$FILM_LOWER/final.mp4"
-          ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames,r_frame_rate,width,height -of default=nw=1 "out/$FILM_LOWER/final.mp4"
-        env:
-          EXPECTED_SHARDS: ${{ needs.prepare-fleet.outputs.shard_count }}
+          python3 scripts/merge_shards.py \
+            --shards-dir out/shards_download \
+            --expected "${{ needs.prepare-fleet.outputs.shard_count }}" \
+            --out "out/$FILM_LOWER/final.mp4"
 
       - name: Mix Original Voiceover (Untouched) + Music + SFX to -14.1 LUFS
         run: |

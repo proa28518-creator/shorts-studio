@@ -9,9 +9,9 @@ import * as THREE from 'three';
 import { clamp01, rng } from './util';
 import { drawSpecCharacter } from './specDraw';
 
-export type Face = 'neutral' | 'smug' | 'determined' | 'angry' | 'laugh' | 'shock' | 'worried' | 'blow' | 'smirk' | 'sleepy';
+export type Face = 'neutral' | 'smug' | 'determined' | 'angry' | 'laugh' | 'shock' | 'worried' | 'blow' | 'smirk' | 'sleepy' | 'fear' | 'confused' | 'relief' | 'dawning' | 'horror' | 'gulp' | 'hope' | 'dread';
 export type Hat = 'flatcap' | 'tophat' | 'cap' | 'beanie' | 'none';
-export type Arms = 'down' | 'hips' | 'point' | 'up' | 'lantern' | 'cross' | 'hammer' | 'blow' | 'belly' | 'flail' | 'coin' | 'shrug' | 'grope' | 'fan' | 'cough' | 'raise' | 'hang' | 'match' | 'knock';
+export type Arms = 'down' | 'hips' | 'point' | 'up' | 'lantern' | 'cross' | 'hammer' | 'blow' | 'belly' | 'flail' | 'coin' | 'shrug' | 'grope' | 'fan' | 'cough' | 'raise' | 'hang' | 'match' | 'knock' | 'hand_to_temple' | 'shock_pop' | 'grab_collar' | 'eat' | 'sip' | 'wince' | 'akimbo' | 'talk_hands';
 
 export interface CastSpec {
   body: string; // vest / coat
@@ -369,6 +369,34 @@ export class Actor {
           return side < 0 ? [-215, HEAD_Y - 50, -205, T_TOP + 10] : [112, T_BOT - 36, 122, T_TOP + 120];
         case 'cough':
           return side > 0 ? [(p.turn ?? 0) * 48 + 18, HEAD_Y + 66, 150, T_TOP + 70] : [-112, T_BOT - 36, -122, T_TOP + 120];
+        case 'hand_to_temple':
+          // Creatorize clips.js: confused / "oh no" — right hand visibly up at temple, left elbow wide on hip
+          return side > 0 ? [(p.turn ?? 0) * 40 + 108, HEAD_Y - 16, 224, HEAD_Y + 34] : [-108, T_TOP + 136, -206, T_TOP + 68];
+        case 'shock_pop':
+          // Creatorize clips.js: sudden surprise — both hands popped wide & high beside cheeks
+          return [side * 172, HEAD_Y + 4, side * 234, T_TOP + 12];
+        case 'grab_collar':
+          // Creatorize clips.js: tugging collar in heat/stress with wide flared elbows
+          return [side * 54, T_TOP + 6, side * 208, T_TOP + 66];
+        case 'eat': {
+          // Creatorize clips.js: eating at table — right arm lifted out & up toward mouth
+          const bite = Math.sin(ph * Math.PI * 2) * 16;
+          return side > 0 ? [(p.turn ?? 0) * 32 + 86, HEAD_Y + 62 + bite, 206, T_TOP + 34] : [-146, T_TOP + 114, -196, T_TOP + 70];
+        }
+        case 'sip':
+          // Creatorize clips.js: sipping glass — right hand lifted clearly to mouth, left wide on hip
+          return side > 0 ? [(p.turn ?? 0) * 36 + 78, HEAD_Y + 56, 202, T_TOP + 26] : [-108, T_TOP + 138, -198, T_TOP + 70];
+        case 'wince':
+          // Creatorize clips.js: cringe/pain recoil — elbows pulled out, hands high at chest
+          return [side * 74, T_TOP + 24, side * 204, T_TOP + 66];
+        case 'akimbo':
+          // Creatorize clips.js: impatient/angry wide V-elbows planted firmly on hips
+          return [side * 102, T_TOP + 144, side * 218, T_TOP + 62];
+        case 'talk_hands': {
+          // Creatorize clips.js: expressive gesturing hands wide out to the sides while speaking
+          const w = Math.sin(ph * Math.PI * 2) * 18;
+          return [side * 218, T_TOP + 10 + side * w, side * 188, T_TOP + 92];
+        }
         default:
           return [side * 112, T_BOT - 36, side * 122, T_TOP + 120];
       }
@@ -793,6 +821,137 @@ export class Actor {
           c.bezierCurveTo(tx - 8, 60, tx + 8, 78, tx + 20, 66);
         });
         break;
+      case 'fear': {
+        // Creatorize EXPR.fear: wide eyes + worried brows + clenched teeth grid mouth
+        for (const side of [-1, 1]) {
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(tx + side * 38, ey - 2, 22, 0, Math.PI * 2);
+          c.fill();
+          c.lineWidth = 7;
+          c.strokeStyle = INK;
+          c.stroke();
+          c.fillStyle = INK;
+          c.beginPath();
+          c.arc(tx + side * 38 + look, ey - 2, 7.5, 0, Math.PI * 2);
+          c.fill();
+        }
+        brows(-18, 6, -46);
+        c.fillStyle = '#ffffff';
+        c.strokeStyle = INK;
+        c.lineWidth = 6;
+        c.beginPath();
+        c.roundRect(tx - 28, 56, 56, 24, 9);
+        c.fill();
+        c.stroke();
+        c.beginPath();
+        c.moveTo(tx - 26, 68);
+        c.lineTo(tx + 26, 68);
+        c.moveTo(tx - 10, 56);
+        c.lineTo(tx - 10, 80);
+        c.moveTo(tx + 10, 56);
+        c.lineTo(tx + 10, 80);
+        c.stroke();
+        break;
+      }
+      case 'confused': {
+        // Creatorize EXPR.confused: open eyes + quizzical asymmetric brows + flat skewed mouth
+        eyes(11, 15);
+        c.lineWidth = 10;
+        c.lineCap = 'round';
+        c.strokeStyle = INK;
+        c.beginPath();
+        c.moveTo(tx - 54, ey - 30);
+        c.quadraticCurveTo(tx - 34, ey - 46, tx - 14, ey - 32);
+        c.moveTo(tx + 14, ey - 26);
+        c.lineTo(tx + 54, ey - 36);
+        c.stroke();
+        mouth(() => {
+          c.moveTo(tx - 20, 68);
+          c.lineTo(tx + 18, 60);
+        });
+        break;
+      }
+      case 'relief': {
+        // Creatorize EXPR.relief: closed happy arc eyes + worried-relieved brows + warm smile
+        c.lineWidth = 9;
+        c.strokeStyle = INK;
+        for (const side of [-1, 1]) {
+          c.beginPath();
+          c.arc(tx + side * ex, ey + 8, 15, Math.PI * 1.12, Math.PI * 1.88);
+          c.stroke();
+        }
+        brows(-12, 4, -40);
+        mouth(() => {
+          c.moveTo(tx - 24, 62);
+          c.quadraticCurveTo(tx, 82, tx + 24, 62);
+        });
+        break;
+      }
+      case 'dawning':
+      case 'horror': {
+        // Creatorize EXPR.dawning / horror: pinpoint pupils in wide sclera + worried brows + flat/O mouth
+        for (const side of [-1, 1]) {
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(tx + side * 40, ey - 2, 24, 0, Math.PI * 2);
+          c.fill();
+          c.lineWidth = 7;
+          c.strokeStyle = INK;
+          c.stroke();
+          c.fillStyle = INK;
+          c.beginPath();
+          c.arc(tx + side * 40 + look * 0.4, ey - 2, 4.5, 0, Math.PI * 2);
+          c.fill();
+        }
+        brows(-16, 4, -48);
+        if (p.face === 'horror') {
+          c.fillStyle = '#4a1a20';
+          c.beginPath();
+          c.ellipse(tx, 70, 14, 18, 0, 0, Math.PI * 2);
+          c.fill();
+          c.lineWidth = 6;
+          c.strokeStyle = INK;
+          c.stroke();
+        } else {
+          mouth(() => {
+            c.moveTo(tx - 18, 68);
+            c.lineTo(tx + 18, 68);
+          });
+        }
+        break;
+      }
+      case 'gulp': {
+        // Creatorize EXPR.gulp: wide eyes + worried brows + tight gulp O
+        eyes(12, 16);
+        brows(-16, 6, -42);
+        c.fillStyle = '#4a1a20';
+        c.beginPath();
+        c.ellipse(tx, 68, 8, 10, 0, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 5;
+        c.strokeStyle = INK;
+        c.stroke();
+        break;
+      }
+      case 'hope': {
+        eyes(11, 16);
+        brows(-6, -4, -42);
+        mouth(() => {
+          c.moveTo(tx - 22, 62);
+          c.quadraticCurveTo(tx, 80, tx + 22, 60);
+        });
+        break;
+      }
+      case 'dread': {
+        eyes(10, 14, 0.2);
+        brows(-14, 6, -38);
+        mouth(() => {
+          c.moveTo(tx - 16, 70);
+          c.quadraticCurveTo(tx, 64, tx + 16, 70);
+        });
+        break;
+      }
       case 'laugh': {
         c.lineWidth = 9;
         c.strokeStyle = INK;

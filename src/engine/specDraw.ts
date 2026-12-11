@@ -124,6 +124,33 @@ function handOf(side: number, pose: Arms, shY: number, tBot: number, ph: number)
     }
     case 'fan': return side > 0 ? [115, shY - 52 + Math.sin(ph * Math.PI * 2) * 28, 136, shY + 25] : [-112, tBot - 15, -118, shY + 70];
     case 'cough': return side > 0 ? [35, HEAD_Y + 72, 118, shY + 18] : [-112, tBot - 15, -118, shY + 70];
+    case 'hand_to_temple':
+      // Creatorize clips.js: right hand clearly up touching temple, left elbow wide on hip
+      return side > 0 ? [116, HEAD_Y - 12, 224, HEAD_Y + 42] : [-102, tBot - 44, -206, shY + 34];
+    case 'shock_pop':
+      // Creatorize clips.js: both hands popped wide & high beside cheeks
+      return [side * 176, HEAD_Y + 8, side * 234, shY - 18];
+    case 'grab_collar':
+      // Creatorize clips.js: both hands tugging collar with wide flared elbows
+      return [side * 54, shY - 18, side * 208, shY + 34];
+    case 'eat': {
+      const bite = Math.sin(ph * Math.PI * 2) * 16;
+      return side > 0 ? [82, HEAD_Y + 58 + bite, 206, shY + 8] : [-144, shY + 74, -196, shY + 34];
+    }
+    case 'sip':
+      // Creatorize clips.js: right hand raised clearly to mouth, left wide on hip
+      return side > 0 ? [78, HEAD_Y + 52, 204, shY + 4] : [-104, tBot - 44, -198, shY + 36];
+    case 'wince':
+      // Creatorize clips.js: recoil with wide elbows & clenched hands at chest
+      return [side * 72, shY + 6, side * 204, shY + 40];
+    case 'akimbo':
+      // Creatorize clips.js: wide V-elbows planted firmly on hips
+      return [side * 98, tBot - 42, side * 218, shY + 26];
+    case 'talk_hands': {
+      // Creatorize clips.js: both hands gesturing wide out to sides while speaking
+      const w = Math.sin(ph * Math.PI * 2) * 18;
+      return [side * 222, shY - 26 + side * w, side * 186, shY + 52];
+    }
     default: return [side * 112, tBot - 14, side * 116, shY + 74];
   }
 }
@@ -599,45 +626,65 @@ export function drawSpecCharacter(
   const ey = -4;
   const lookX = (p.look ?? 0) * 8;
 
-  // Eyes
+  // Eyes (Creatorize faceset.js EXPR + classic faces)
+  const isWideFear = p.face === 'shock' || p.face === 'fear' || p.face === 'horror' || p.face === 'dread' || p.face === 'dawning' || p.face === 'gulp';
   for (const side of [-1, 1]) {
     const x = tx + side * exOff;
-    if (p.blink || p.face === 'laugh' || p.face === 'sleepy') {
+    if (p.blink || p.face === 'laugh' || p.face === 'sleepy' || p.face === 'relief') {
       c.strokeStyle = INK;
       c.lineWidth = 8;
       c.beginPath();
-      if (p.face === 'laugh') c.arc(x, ey + 6, 16 * eyeScale, Math.PI * 1.1, Math.PI * 1.9);
+      if (p.face === 'laugh' || p.face === 'relief') c.arc(x, ey + 6, 16 * eyeScale, Math.PI * 1.1, Math.PI * 1.9);
       else { c.moveTo(x - 16, ey); c.lineTo(x + 16, ey); }
       c.stroke();
-    } else if (p.face === 'shock') {
+    } else if (isWideFear) {
+      const rEye = (p.face === 'horror' || p.face === 'shock') ? 24 * eyeScale : 20 * eyeScale;
+      const rPupil = (p.face === 'horror' || p.face === 'fear') ? 5.5 : 7.5;
       c.fillStyle = '#ffffff';
       c.strokeStyle = INK;
       c.lineWidth = 7;
       c.beginPath();
-      c.arc(x, ey, 22 * eyeScale, 0, Math.PI * 2);
+      c.arc(x, ey, rEye, 0, Math.PI * 2);
       c.fill();
       c.stroke();
       c.fillStyle = INK;
       c.beginPath();
-      c.arc(x + lookX * 0.5, ey, 7, 0, Math.PI * 2);
+      c.arc(x + lookX * 0.5, ey + (p.face === 'dread' ? 3 : 0), rPupil, 0, Math.PI * 2);
+      c.fill();
+    } else if (p.face === 'confused') {
+      c.fillStyle = INK;
+      c.beginPath();
+      const ry = side > 0 ? 19 * eyeScale : 11 * eyeScale;
+      c.ellipse(x + lookX * 0.4, ey, 11 * eyeScale, ry, 0, 0, Math.PI * 2);
       c.fill();
     } else {
       c.fillStyle = INK;
       c.beginPath();
-      c.ellipse(x + lookX * 0.4, ey, 11 * eyeScale, 17 * eyeScale, 0, 0, Math.PI * 2);
+      c.ellipse(x + lookX * 0.4, ey, 11 * eyeScale, (p.face === 'hope' ? 19 : 17) * eyeScale, 0, 0, Math.PI * 2);
       c.fill();
     }
-    // Brows
+    // Brows (Creatorize EXPR presets)
     c.strokeStyle = INK;
     c.lineWidth = browThick;
     c.beginPath();
-    const by = ey - 32;
+    const by = ey - 34;
     if (p.face === 'angry' || p.face === 'determined') {
-      c.moveTo(x - side * 20, by + 10);
-      c.lineTo(x + side * 20, by - 8);
-    } else if (p.face === 'worried') {
-      c.moveTo(x - side * 20, by - 10);
-      c.lineTo(x + side * 20, by + 8);
+      c.moveTo(x - side * 22, by + 12);
+      c.lineTo(x + side * 22, by - 10);
+    } else if (p.face === 'worried' || p.face === 'fear' || p.face === 'horror' || p.face === 'dread' || p.face === 'gulp') {
+      c.moveTo(x - side * 22, by - 14);
+      c.lineTo(x + side * 22, by + 8);
+    } else if (p.face === 'confused') {
+      if (side > 0) {
+        c.moveTo(x - 18, by - 12);
+        c.quadraticCurveTo(x, by - 22, x + 18, by - 8);
+      } else {
+        c.moveTo(x - 18, by + 6);
+        c.lineTo(x + 18, by + 2);
+      }
+    } else if (p.face === 'dawning' || p.face === 'hope' || p.face === 'relief') {
+      c.moveTo(x - 18, by - 6);
+      c.quadraticCurveTo(x, by - 18, x + 18, by - 6);
     } else {
       c.moveTo(x - 18, by);
       c.lineTo(x + 18, by - 2);
@@ -669,31 +716,51 @@ export function drawSpecCharacter(
     }
   }
 
-  // Mouth (animated lip sync or pose expression)
+  // Mouth (Creatorize facetime.js say() float lip-sync + EXPR shapes; pure narration keeps acting mouth)
   const my = 54;
   c.strokeStyle = INK;
   c.fillStyle = '#8e2d34';
   c.lineWidth = 8;
+  const hasSay = typeof p.talk === 'number' && p.talk > 0 && p.talk < 1;
   const talk = p.talk ?? 0;
-  if (talk === 4 || p.face === 'shock') {
+  if (hasSay) {
+    // Creatorize say() viseme openness (0.15..0.95)
+    const openH = 6 + p.talk! * 22;
+    const openW = 14 + p.talk! * 12;
     c.beginPath();
-    c.ellipse(tx, my + 4, 16, 22, 0, 0, Math.PI * 2);
+    c.ellipse(tx, my + 4, openW, openH, 0, 0, Math.PI * 2);
     c.fill();
     c.stroke();
-  } else if (talk === 2 || talk === 3 || p.face === 'laugh') {
+  } else if (talk === 4 || p.face === 'shock' || p.face === 'horror' || p.face === 'fear') {
     c.beginPath();
-    c.arc(tx, my - 4, 24, 0, Math.PI);
+    c.ellipse(tx, my + 6, p.face === 'horror' ? 20 : 16, p.face === 'horror' ? 26 : 20, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  } else if (p.face === 'dawning') {
+    c.beginPath();
+    c.ellipse(tx, my + 6, 12, 14, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  } else if (talk === 2 || talk === 3 || p.face === 'laugh' || p.face === 'hope') {
+    c.beginPath();
+    c.arc(tx, my - 4, p.face === 'hope' ? 20 : 24, 0, Math.PI);
     c.closePath();
     c.fill();
     c.stroke();
-  } else if (p.face === 'worried' || p.face === 'angry') {
+  } else if (p.face === 'worried' || p.face === 'angry' || p.face === 'dread') {
     c.beginPath();
-    c.arc(tx, my + 18, 22, Math.PI * 1.15, Math.PI * 1.85);
+    c.arc(tx, my + 20, 22, Math.PI * 1.12, Math.PI * 1.88);
     c.stroke();
-  } else if (p.face === 'smug' || p.face === 'smirk') {
+  } else if (p.face === 'confused' || p.face === 'gulp') {
     c.beginPath();
-    c.moveTo(tx - 18, my + 4);
-    c.quadraticCurveTo(tx + 4, my + 12, tx + 24, my - 6);
+    c.moveTo(tx - 18, my + 6);
+    c.quadraticCurveTo(tx - 4, my - 4, tx + 6, my + 8);
+    c.quadraticCurveTo(tx + 14, my + 12, tx + 20, my + 2);
+    c.stroke();
+  } else if (p.face === 'smug' || p.face === 'smirk' || p.face === 'relief') {
+    c.beginPath();
+    c.moveTo(tx - 18, my + 2);
+    c.quadraticCurveTo(tx + 2, my + 16, tx + 22, my - 4);
     c.stroke();
   } else {
     c.beginPath();

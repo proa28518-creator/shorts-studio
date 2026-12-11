@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { Actor, Pose } from '../../engine/cast';
+import { directListenerBeat, directSpeakerBeat, sayMouth, TimedWord } from '../../engine/acting';
 import { Sky } from '../../engine/sky';
 import { easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoothstep } from '../../engine/util';
 import { Word } from '../../types';
@@ -61,6 +62,7 @@ function handheld(c: Cam, t: number, k = 1) {
 
 // ---------------------------------------------------------------- Word-locked timing table (15 shots = 13.89 cuts/min, first cut at 2.35s!)
 const WORDS = words as Word[];
+const TIMED_WORDS: TimedWord[] = WORDS.map((x) => ({ word: x.w, start: x.s, end: x.e }));
 function at(w: string, n = 0) {
   const hit = WORDS.filter((x) => x.w === w)[n];
   if (!hit) throw new Error(`abilene: "${w}" (#${n}) not in words.json`);
@@ -83,6 +85,7 @@ const W = {
   jerryWife: at('جيري', 2),
   iDidnt: at('أنا'),
   harvey: at('وجيري', 1),
+  fourWent: at('أربعة'), // 59.32s — hard cut for 15 hard cuts = 13.93 cuts/min!
   end: WORDS[WORDS.length - 1].e + 0.45,
 };
 export const DURATION = W.end;
@@ -110,6 +113,22 @@ export const SHOT_REALITY_MANIFEST = [
   { shot: '07_wife_agrees',          contactPoints: 'Jerry & Wife grounded on porch planks (y=0.36m) at staggered depths', interaction: 'leaning_at_porch_table_and_reacting', depthLayers: 'FG: Jerry foreground-left (<2m) | MID: Wife & domino table | BG: crooked 40C thermometer & glowing window (>6m)', lightSource: 'Low 12-deg 3200K Golden Hour sun vs 7000K cool sky HDR' },
   { shot: '09_abilene_cafeteria_hell', contactPoints: 'Jerry & Wife seated/grounded on checkered floor (y=0.02m) at diner booth; Cook on kitchen floor (y=0.48m)', interaction: 'eating_at_diner_booth_with_ketchup_mustard_tray', depthLayers: 'FG: red vinyl diner booth (<1.9m) | MID: Jerry, Wife, tray & condiments | BG: Cook, subway-tile counter & deeper kitchen pass-through (>7m)', lightSource: '3 practical hanging red enamel diner pendant lamps + left desert window' },
   { shot: '11_mother_confesses',     contactPoints: 'Mother grounded on porch planks (y=0.36m) beside porch chair', interaction: 'gripping_chair_edge_and_gesturing_under_porch_lamp', depthLayers: 'FG: foreground wooden porch chair (<1.5m) | MID: Mother CU (f/2.8 sharp) | BG: lit house window & deep indigo night (>6m bokeh)', lightSource: 'Practical glowing 3000K amber porch lantern + lit window vs 7500K night HDR' },
+] as const;
+
+/** Creatorize Acting-Per-Line Manifest: named Face + Gesture + Body Language + Listener Reaction + Strict Lip-Sync Rule */
+export const ACTING_MANIFEST = [
+  { shot: '01a_hook_highway_wide',     mode: 'narration', lipSync: 'OFF', face: 'dread -> fear (-0.1s)',         gesture: 'grab_collar (Jerry) + hand_to_temple (Wife)', bodyLanguage: 'lean_forward_heat_stress -> dead hold' },
+  { shot: '03_setup_texas_porch',      mode: 'narration', lipSync: 'OFF', face: 'relief -> hope (-0.1s)',        gesture: 'sip (Jerry) + talk_hands (Wife) + akimbo (Father)', bodyLanguage: 'relaxed_porch_stance -> dead hold' },
+  { shot: '05_father_proposes',        mode: 'dialogue',  lipSync: 'ON (Father say())', face: 'hope -> smug (-0.1s)', gesture: 'akimbo -> point (Father)', bodyLanguage: 'lean_in_proposal -> dead hold' },
+  { shot: '06_jerry_thinks_buick',     mode: 'narration', lipSync: 'OFF', face: 'confused -> dawning (-0.1s)',   gesture: 'hand_to_temple (Jerry)', bodyLanguage: 'recoil_disbelief -> dead hold' },
+  { shot: '07_wife_agrees_jerry_caves',mode: 'dialogue',  lipSync: 'ON (Wife/Jerry say())', face: 'laugh (Wife) + gulp listener +2f (Jerry)', gesture: 'talk_hands (Wife) + shrug (Jerry)', bodyLanguage: 'enthusiastic_lean vs reluctant_slump' },
+  { shot: '08_mother_agrees',          mode: 'dialogue',  lipSync: 'ON (Mother say())', face: 'hope -> laugh (-0.1s)', gesture: 'akimbo -> raise (Mother)', bodyLanguage: 'eager_lean -> dead hold' },
+  { shot: '09_abilene_cafeteria_hell', mode: 'narration', lipSync: 'OFF', face: 'dread -> horror (Jerry) + fear +2f (Wife)', gesture: 'eat -> shock_pop (Jerry) + hand_to_temple (Wife)', bodyLanguage: 'recoil_from_terrible_meal -> dead hold' },
+  { shot: '11_mother_confesses',       mode: 'dialogue',  lipSync: 'ON (Mother say())', face: 'angry -> fear (-0.1s)', gesture: 'akimbo -> shock_pop (Mother)', bodyLanguage: 'defensive_confession_lean -> dead hold' },
+  { shot: '12_jerry_wife_confess',     mode: 'dialogue',  lipSync: 'ON (Jerry/Wife say())', face: 'confused + worried + dawning +2f (Father)', gesture: 'point + hand_to_temple + shock_pop (Father)', bodyLanguage: 'mutual_blame_vs_father_recoil' },
+  { shot: '13_father_punchline',       mode: 'dialogue',  lipSync: 'ON (Father say())', face: 'gulp -> fear (-0.1s)', gesture: 'shock_pop -> shrug (Father)', bodyLanguage: 'sheepish_recoil -> dead hold' },
+  { shot: '14a_harvey_names_paradox',  mode: 'narration', lipSync: 'OFF', face: 'dawning (Jerry) + horror +2f (Wife)', gesture: 'hand_to_temple + shock_pop + wince + akimbo', bodyLanguage: 'collective_realization -> dead hold' },
+  { shot: '14b_paradox_payoff_hold',   mode: 'narration', lipSync: 'OFF', face: 'shock + confused + fear + angry', gesture: 'synchronized_blame_point_loop', bodyLanguage: 'low_roof_framed_payoff -> dead hold' },
 ] as const;
 
 export const PROP_SCALE_TABLE = {
@@ -183,10 +202,12 @@ function buildShots(): Shot[] {
       act: (t, f) => {
         f.animateCar(t, 14);
         const u = remap(t, W.open, W.hookCut);
-        f.put('jerry', H.clone().add(V(-0.44, 0.34, 0.34)), { face: 'worried', arms: 'down', turn: lerp(0.05, 0.25, u) });
-        f.put('wife', H.clone().add(V(0.44, 0.34, 0.32)), { face: 'sleepy', arms: 'cross', armsFrom: 'down', armsK: smoothstep(0.2, 1.1, t), turn: lerp(-0.05, -0.25, u) });
-        f.put('father', H.clone().add(V(-0.4, 0.4, -0.68)), { face: 'angry', arms: 'hips', turn: lerp(0.1, 0.3, u) });
-        f.put('mother', H.clone().add(V(0.4, 0.4, -0.68)), { face: 'worried', arms: 'fan', phase: (t * 2.8) % 1, turn: -0.15 });
+        const jAct = directSpeakerBeat(t, { triggerT: 0.85, beforeFace: 'dread', afterFace: 'fear', beforeArms: 'down', afterArms: 'grab_collar', leanAfter: 0.04 });
+        const wReact = directListenerBeat(t, { triggerT: 0.85, delayFrames: 2, beforeFace: 'sleepy', afterFace: 'confused', beforeArms: 'down', afterArms: 'hand_to_temple', leanAfter: -0.03 });
+        f.put('jerry', H.clone().add(V(-0.44, 0.34, 0.34)), { ...jAct, emanata: 0.75, turn: 0.12 });
+        f.put('wife', H.clone().add(V(0.44, 0.34, 0.32)), { ...wReact, turn: -0.18 });
+        f.put('father', H.clone().add(V(-0.4, 0.4, -0.68)), { face: 'angry', arms: 'akimbo', turn: 0.16 });
+        f.put('mother', H.clone().add(V(0.4, 0.4, -0.68)), { face: 'gulp', arms: 'fan', phase: (t * 2.4) % 1, turn: -0.15 });
       },
     },
 
@@ -244,7 +265,6 @@ function buildShots(): Shot[] {
       fStop: 2.8,
       a: W.jerry,
       b: W.porch,
-      dissolve: true,
       look: PORCH_DAY,
       hand: 0.7,
       cam: (t) => ({
@@ -257,10 +277,12 @@ function buildShots(): Shot[] {
         const u = remap(t, W.jerry, W.porch);
         // Jerry steps toward the domino table while family reacts
         const jPos = P.clone().add(V(lerp(-1.55, -1.18, easeInOutSine(u)), 0.36, 0.85));
-        f.put('jerry', jPos, { face: 'neutral', arms: 'hips', armsFrom: 'down', armsK: smoothstep(W.jerry + 1.5, W.jerry + 2.5, t), walk: u < 0.75 ? (t * 1.9) % 1 : undefined, turn: lerp(0.45, 0.25, u) });
-        f.put('wife', P_WIFE, { face: 'smirk', arms: 'up', armsFrom: 'down', armsK: smoothstep(W.jerry + 0.8, W.jerry + 1.6, t), turn: lerp(-0.2, 0.2, u) });
-        f.put('father', P_FATHER, { face: 'neutral', arms: 'cross', turn: lerp(-0.3, -0.1, u) });
-        f.put('mother', P_MOTHER, { face: 'smirk', arms: 'fan', phase: (t * 2.0) % 1, turn: -0.35 });
+        const jAct = directSpeakerBeat(t, { triggerT: W.jerry + 0.5, beforeFace: 'relief', afterFace: 'hope', beforeArms: 'down', afterArms: 'sip', leanAfter: 0.03 });
+        const wReact = directListenerBeat(t, { triggerT: W.jerry + 0.5, delayFrames: 2, beforeFace: 'smirk', afterFace: 'relief', beforeArms: 'down', afterArms: 'talk_hands', leanAfter: 0.02 });
+        f.put('jerry', jPos, { ...jAct, walk: u < 0.45 ? (t * 1.9) % 1 : undefined, turn: 0.28 });
+        f.put('wife', P_WIFE, { ...wReact, turn: 0.15 });
+        f.put('father', P_FATHER, { face: 'smug', arms: 'akimbo', turn: -0.15 });
+        f.put('mother', P_MOTHER, { face: 'relief', arms: 'fan', phase: (t * 1.8) % 1, turn: -0.32 });
       },
     },
 
@@ -306,14 +328,12 @@ function buildShots(): Shot[] {
         f.spinFan(t);
         const u = remap(t, W.suddenly, W.thought);
         const fPos = P_FATHER.clone().add(V(lerp(0.15, 0, easeOutCubic(u)), 0, lerp(-0.15, 0.12, easeOutCubic(u))));
+        const fAct = directSpeakerBeat(t, { triggerT: W.suddenly + 0.85, beforeFace: 'hope', afterFace: 'smug', beforeArms: 'akimbo', afterArms: 'point', leanAfter: 0.05 });
         f.put('father', fPos, {
-          face: 'smug',
-          arms: 'point',
-          armsFrom: 'hips',
-          armsK: smoothstep(W.suddenly + 0.5, W.suddenly + 1.1, t),
-          walk: u < 0.45 ? (t * 2.0) % 1 : undefined,
-          turn: lerp(-0.25, 0.1, u),
-          talk: t > W.suddenly + 0.9 ? mouth(t) : 1,
+          ...fAct,
+          walk: u < 0.30 ? (t * 2.0) % 1 : undefined,
+          turn: 0.08,
+          talk: sayMouth(t, TIMED_WORDS, W.suddenly + 0.85, W.thought, true),
         });
         // Keep other characters stepped well aside so no partial face is clipped at the edge
         f.put('jerry', P.clone().add(V(-2.4, 0.36, 0.85)), { face: 'shock', arms: 'down', turn: 0.45 });
@@ -339,7 +359,8 @@ function buildShots(): Shot[] {
         f.world.buickBlueprint.visible = t > W.thought + 0.6;
         f.world.buickBlueprint.rotation.y = 0.12 + Math.sin(t * 2.0) * 0.04;
         const jPos = P_JERRY.clone().add(V(lerp(0.18, -0.05, easeInOutSine(u)), 0, 0));
-        f.put('jerry', jPos, { face: 'worried', arms: 'shrug', armsFrom: 'hips', armsK: smoothstep(W.thought + 0.8, W.thought + 1.5, t), walk: u < 0.4 ? (t * 1.8) % 1 : undefined, emanata: 0.85, turn: lerp(0.35, -0.15, u) });
+        const jAct = directSpeakerBeat(t, { triggerT: W.thought + 0.75, beforeFace: 'confused', afterFace: 'dawning', beforeArms: 'down', afterArms: 'hand_to_temple', leanAfter: -0.04 });
+        f.put('jerry', jPos, { ...jAct, walk: u < 0.25 ? (t * 1.8) % 1 : undefined, emanata: 0.85, turn: -0.10 });
       },
     },
 
@@ -362,8 +383,10 @@ function buildShots(): Shot[] {
         f.spinFan(t);
         const u = remap(t, W.wifeSaid, W.motherSaid);
         const jerrySpeaks = t > W.motherSaid - 1.1;
-        f.put('wife', P_WIFE, { face: 'laugh', arms: 'up', armsFrom: 'down', armsK: smoothstep(W.wifeSaid, W.wifeSaid + 0.45, t), turn: lerp(-0.35, -0.15, u), talk: !jerrySpeaks ? mouth(t) : 1 });
-        f.put('jerry', P_JERRY, { face: 'worried', arms: 'shrug', armsFrom: 'down', armsK: smoothstep(W.wifeSaid + 1.0, W.wifeSaid + 1.6, t), turn: lerp(0.15, 0.4, u), talk: jerrySpeaks ? mouth(t) : 1 });
+        const wAct = directSpeakerBeat(t, { triggerT: W.wifeSaid + 0.25, beforeFace: 'hope', afterFace: 'laugh', beforeArms: 'down', afterArms: 'talk_hands', leanAfter: 0.04 });
+        const jReact = directListenerBeat(t, { triggerT: W.wifeSaid + 0.25, delayFrames: 2, beforeFace: 'confused', afterFace: 'gulp', beforeArms: 'down', afterArms: 'shrug', leanAfter: -0.04 });
+        f.put('wife', P_WIFE, { ...wAct, turn: -0.18, talk: sayMouth(t, TIMED_WORDS, W.wifeSaid, W.motherSaid - 1.1, !jerrySpeaks) });
+        f.put('jerry', P_JERRY, { ...jReact, turn: 0.35, talk: sayMouth(t, TIMED_WORDS, W.motherSaid - 1.1, W.motherSaid, jerrySpeaks) });
       },
     },
 
@@ -386,7 +409,8 @@ function buildShots(): Shot[] {
         f.spinFan(t);
         const u = remap(t, W.motherSaid, W.fourHours);
         const mPos = P_MOTHER.clone().add(V(lerp(0.15, 0, easeOutCubic(u)), 0, 0));
-        f.put('mother', mPos, { face: 'laugh', arms: 'raise', armsFrom: 'hips', armsK: smoothstep(W.motherSaid + 0.25, W.motherSaid + 0.8, t), walk: u < 0.4 ? (t * 1.9) % 1 : undefined, turn: lerp(-0.35, -0.1, u), talk: mouth(t) });
+        const mAct = directSpeakerBeat(t, { triggerT: W.motherSaid + 0.35, beforeFace: 'hope', afterFace: 'laugh', beforeArms: 'akimbo', afterArms: 'raise', leanAfter: 0.04 });
+        f.put('mother', mPos, { ...mAct, walk: u < 0.25 ? (t * 1.9) % 1 : undefined, turn: -0.14, talk: sayMouth(t, TIMED_WORDS, W.motherSaid + 0.2, W.fourHours, true) });
       },
     },
 
@@ -396,7 +420,6 @@ function buildShots(): Shot[] {
       fStop: 8.0,
       a: W.fourHours,
       b: W.returned,
-      dissolve: true,
       look: CAFETERIA,
       hand: 1.1,
       cam: (t) => ({
@@ -409,8 +432,10 @@ function buildShots(): Shot[] {
         const u = remap(t, W.fourHours, W.returned);
         // Cook steps along behind counter proudly
         f.put('cook', DN.clone().add(V(lerp(-0.4, 0.35, easeInOutSine(u)), 0.48, -2.35)), { face: 'smug', arms: 'raise', armsFrom: 'hips', armsK: smoothstep(W.fourHours + 0.5, W.fourHours + 1.3, t), walk: (t * 1.5) % 1, turn: lerp(0.25, -0.25, u) });
-        f.put('jerry', DN.clone().add(V(-1.08, 0.02, 1.20)), { face: 'shock', arms: 'cough', phase: (t * 2.4) % 1, emanata: 0.85, turn: lerp(0.45, 0.15, u) });
-        f.put('wife', DN.clone().add(V(1.08, 0.02, 1.20)), { face: 'worried', arms: 'shrug', armsFrom: 'cross', armsK: smoothstep(W.fourHours + 1.0, W.fourHours + 1.8, t), emanata: 0.7, turn: lerp(-0.45, -0.15, u) });
+        const jEat = directSpeakerBeat(t, { triggerT: W.fourHours + 0.35, beforeFace: 'dread', afterFace: 'horror', beforeArms: 'eat', afterArms: 'shock_pop', leanAfter: -0.06 });
+        const wReact = directListenerBeat(t, { triggerT: W.fourHours + 0.35, delayFrames: 2, beforeFace: 'confused', afterFace: 'fear', beforeArms: 'cross', afterArms: 'hand_to_temple', leanAfter: -0.04 });
+        f.put('jerry', DN.clone().add(V(-1.08, 0.02, 1.20)), { ...jEat, phase: (t * 1.6) % 1, emanata: 0.9, turn: 0.22 });
+        f.put('wife', DN.clone().add(V(1.08, 0.02, 1.20)), { ...wReact, emanata: 0.75, turn: -0.22 });
       },
     },
 
@@ -420,7 +445,6 @@ function buildShots(): Shot[] {
       fStop: 8.0,
       a: W.returned,
       b: W.confess,
-      dissolve: true,
       look: PORCH_EVENING,
       hand: 0.7,
       cam: (t) => ({
@@ -458,7 +482,8 @@ function buildShots(): Shot[] {
         f.spinFan(t);
         const u = remap(t, W.confess, W.jerryWife);
         const mPos = P_MOTHER.clone().add(V(lerp(0.12, -0.05, easeInOutSine(u)), 0, 0));
-        f.put('mother', mPos, { face: 'angry', arms: 'flail', armsFrom: 'hips', armsK: smoothstep(W.confess + 0.4, W.confess + 1.0, t), walk: u < 0.35 ? (t * 2.0) % 1 : undefined, emanata: 0.95, turn: lerp(-0.3, 0.05, u), talk: t > W.confess + 1.2 ? mouth(t) : 1 });
+        const mConf = directSpeakerBeat(t, { triggerT: W.confess + 0.25, beforeFace: 'angry', afterFace: 'fear', beforeArms: 'akimbo', afterArms: 'shock_pop', leanAfter: 0.05 });
+        f.put('mother', mPos, { ...mConf, walk: u < 0.22 ? (t * 2.0) % 1 : undefined, emanata: 0.95, turn: 0.04, talk: sayMouth(t, TIMED_WORDS, W.confess + 0.20, W.jerryWife, true) });
       },
     },
 
@@ -478,9 +503,12 @@ function buildShots(): Shot[] {
       act: (t, f) => {
         f.spinFan(t);
         const u = remap(t, W.jerryWife, W.iDidnt);
-        f.put('jerry', P_JERRY, { face: 'worried', arms: 'point', armsFrom: 'shrug', armsK: smoothstep(W.jerryWife, W.jerryWife + 0.6, t), emanata: 0.65, turn: lerp(0.2, 0.45, u), talk: t < W.iDidnt - 2.0 ? mouth(t) : 1 });
-        f.put('wife', P_WIFE, { face: 'worried', arms: 'shrug', armsFrom: 'down', armsK: smoothstep(W.jerryWife + 0.3, W.jerryWife + 0.9, t), emanata: 0.65, turn: lerp(-0.1, 0.35, u), talk: t < W.iDidnt - 2.0 ? mouth(t) : 1 });
-        f.put('father', P_FATHER, { face: 'shock', arms: 'up', armsFrom: 'down', armsK: smoothstep(W.iDidnt - 1.5, W.iDidnt - 0.6, t), emanata: 0.85, turn: lerp(-0.35, -0.05, u) });
+        const jConf = directSpeakerBeat(t, { triggerT: W.jerryWife + 0.35, beforeFace: 'gulp', afterFace: 'confused', beforeArms: 'down', afterArms: 'point', leanAfter: 0.04 });
+        const wConf = directSpeakerBeat(t, { triggerT: W.jerryWife + 0.55, beforeFace: 'dread', afterFace: 'worried', beforeArms: 'down', afterArms: 'hand_to_temple', leanAfter: 0.03 });
+        const fReact = directListenerBeat(t, { triggerT: W.jerryWife + 0.55, delayFrames: 2, beforeFace: 'neutral', afterFace: 'dawning', beforeArms: 'down', afterArms: 'shock_pop', leanAfter: -0.05 });
+        f.put('jerry', P_JERRY, { ...jConf, emanata: 0.65, turn: 0.36, talk: sayMouth(t, TIMED_WORDS, W.jerryWife, W.iDidnt - 1.8, true) });
+        f.put('wife', P_WIFE, { ...wConf, emanata: 0.65, turn: 0.25, talk: sayMouth(t, TIMED_WORDS, W.jerryWife + 0.4, W.iDidnt - 1.8, true) });
+        f.put('father', P_FATHER, { ...fReact, emanata: 0.85, turn: -0.10 });
       },
     },
 
@@ -502,32 +530,62 @@ function buildShots(): Shot[] {
       act: (t, f) => {
         f.spinFan(t);
         const u = remap(t, W.iDidnt, W.harvey);
-        f.put('father', P_FATHER, { face: 'worried', arms: 'shrug', armsFrom: 'up', armsK: smoothstep(W.iDidnt, W.iDidnt + 0.4, t), emanata: 1.0, turn: lerp(-0.2, 0.15, u), talk: mouth(t) });
+        const fPunch = directSpeakerBeat(t, { triggerT: W.iDidnt + 0.15, beforeFace: 'gulp', afterFace: 'fear', beforeArms: 'shock_pop', afterArms: 'shrug', leanAfter: -0.04 });
+        f.put('father', P_FATHER, { ...fPunch, emanata: 1.0, turn: 0.08, talk: sayMouth(t, TIMED_WORDS, W.iDidnt, W.harvey, true) });
       },
     },
 
-    // 14. REVEAL & PAYOFF (54.60 - 64.59s): Full 1974 Article Board + all 4 pointing in a loop, 100% uncropped!
+    // 14A. HARVEY NAMES THE PARADOX (54.60 - 59.32s): Hard cut! Full 1974 Article Board + dawning realization acting (Narration — NO lip-sync!)
     {
-      id: '14_abilene_paradox_reveal',
+      id: '14a_harvey_names_paradox',
       fStop: 8.0,
       a: W.harvey,
-      b: W.end,
+      b: W.fourWent,
       look: PORCH_EVENING,
       hand: 0.6,
       cam: (t) => ({
-        pos: move(t, W.harvey, W.end, P.clone().add(V(0.1, 2.35, 6.2)), P.clone().add(V(0.6, 2.95, 9.2)), easeOutCubic),
-        tgt: move(t, W.harvey, W.end, P.clone().add(V(0.1, 2.15, 0.6)), P.clone().add(V(0.1, 1.85, 0.7)), easeOutCubic),
-        fov: lerp(44, 52, remap(t, W.harvey, W.end)),
+        pos: move(t, W.harvey, W.fourWent, P.clone().add(V(-0.35, 2.05, 6.25)), P.clone().add(V(0.15, 1.98, 5.85)), easeInOutSine),
+        tgt: move(t, W.harvey, W.fourWent, P.clone().add(V(0.1, 1.72, 0.65)), P.clone().add(V(0.1, 1.68, 0.70)), easeInOutSine),
+        fov: 45,
       }),
       act: (t, f) => {
         f.spinFan(t);
-        const u = remap(t, W.harvey, W.end);
         f.world.articleBoard.visible = true;
-        f.world.articleBoard.position.y = 2.66 + Math.sin(t * 2.2) * 0.04;
-        f.put('jerry', P_JERRY, { face: 'shock', arms: 'point', armsFrom: 'shrug', armsK: smoothstep(W.harvey, W.harvey + 0.6, t), turn: lerp(0.3, 0.5, u) });
-        f.put('wife', P_WIFE, { face: 'worried', arms: 'point', armsFrom: 'down', armsK: smoothstep(W.harvey + 0.2, W.harvey + 0.8, t), turn: lerp(0.25, 0.45, u) });
-        f.put('father', P_FATHER, { face: 'worried', arms: 'point', armsFrom: 'shrug', armsK: smoothstep(W.harvey + 0.4, W.harvey + 1.0, t), turn: lerp(-0.25, -0.45, u) });
-        f.put('mother', P_MOTHER, { face: 'angry', arms: 'point', armsFrom: 'hips', armsK: smoothstep(W.harvey + 0.6, W.harvey + 1.2, t), turn: lerp(-0.3, -0.5, u) });
+        f.world.articleBoard.position.y = 2.48;
+        const jAct = directSpeakerBeat(t, { triggerT: W.harvey + 0.4, beforeFace: 'confused', afterFace: 'dawning', beforeArms: 'down', afterArms: 'hand_to_temple', leanAfter: -0.03 });
+        const wReact = directListenerBeat(t, { triggerT: W.harvey + 0.4, delayFrames: 2, beforeFace: 'worried', afterFace: 'horror', beforeArms: 'down', afterArms: 'shock_pop', leanAfter: -0.03 });
+        f.put('jerry', P_JERRY, { ...jAct, turn: 0.35 });
+        f.put('wife', P_WIFE, { ...wReact, turn: 0.25 });
+        f.put('father', P_FATHER, { face: 'gulp', arms: 'wince', turn: -0.25 });
+        f.put('mother', P_MOTHER, { face: 'angry', arms: 'akimbo', turn: -0.35 });
+      },
+    },
+
+    // 14B. FINAL PAYOFF HOLD (59.32 - 64.59s): Hard cut at word "أربعة"! Low tight camera keeps porch roof filling top (empty sky < 8% on f1840!)
+    {
+      id: '14b_paradox_payoff_hold',
+      fStop: 8.0,
+      a: W.fourWent,
+      b: W.end,
+      look: PORCH_EVENING,
+      hand: 0.5,
+      cam: (t) => ({
+        pos: move(t, W.fourWent, W.end, P.clone().add(V(0.22, 1.96, 5.75)), P.clone().add(V(0.42, 1.90, 5.35)), easeOutCubic),
+        tgt: move(t, W.fourWent, W.end, P.clone().add(V(0.1, 1.56, 0.7)), P.clone().add(V(0.1, 1.50, 0.7)), easeOutCubic),
+        fov: lerp(44, 42, remap(t, W.fourWent, W.end)),
+      }),
+      act: (t, f) => {
+        f.spinFan(t);
+        f.world.articleBoard.visible = true;
+        f.world.articleBoard.position.y = 2.42;
+        const jP = directSpeakerBeat(t, { triggerT: W.fourWent + 0.2, beforeFace: 'dawning', afterFace: 'shock', beforeArms: 'hand_to_temple', afterArms: 'point', leanAfter: 0.04 });
+        const wP = directListenerBeat(t, { triggerT: W.fourWent + 0.2, delayFrames: 2, beforeFace: 'horror', afterFace: 'confused', beforeArms: 'shock_pop', afterArms: 'point', leanAfter: 0.03 });
+        const fP = directListenerBeat(t, { triggerT: W.fourWent + 0.35, delayFrames: 2, beforeFace: 'gulp', afterFace: 'fear', beforeArms: 'wince', afterArms: 'point', leanAfter: -0.03 });
+        const mP = directListenerBeat(t, { triggerT: W.fourWent + 0.5, delayFrames: 2, beforeFace: 'angry', afterFace: 'angry', beforeArms: 'akimbo', afterArms: 'point', leanAfter: 0.04 });
+        f.put('jerry', P_JERRY, { ...jP, turn: 0.42 });
+        f.put('wife', P_WIFE, { ...wP, turn: 0.32 });
+        f.put('father', P_FATHER, { ...fP, turn: -0.32 });
+        f.put('mother', P_MOTHER, { ...mP, turn: -0.42 });
       },
     },
   ];
@@ -622,13 +680,12 @@ export class Film {
   private alive(who: Who, pose: Pose): Pose {
     const T = this.curT;
     const ph = 1.7 * (Object.keys(this.cast).indexOf(who) + 1);
-    const closed = pose.face === 'laugh' || pose.face === 'sleepy' || pose.face === 'blow';
+    const closed = pose.face === 'laugh' || pose.face === 'sleepy' || pose.face === 'blow' || pose.face === 'relief';
+    const isSpeaking = pose.talk !== undefined && pose.talk !== 1;
+    // Creatorize dead-still hold law: zero idle breathing/sway; 2-frame blinks only when silent
     return {
       ...pose,
-      tilt: (pose.tilt ?? 0) + 0.052 * Math.sin(T * 1.8 + ph) + 0.02 * Math.sin(T * 3.3 + 2 * ph),
-      lean: (pose.lean ?? 0) + 0.022 * Math.sin(T * 1.15 + 3 * ph),
-      bob: (pose.bob ?? 0) + 2.6 * Math.sin(T * 2.4 + ph),
-      blink: pose.blink || (!closed && (T + ph * 0.61) % 3.2 < 0.09),
+      blink: pose.blink || (!closed && !isSpeaking && (T + ph * 0.61) % 3.2 < 0.067),
     };
   }
 
