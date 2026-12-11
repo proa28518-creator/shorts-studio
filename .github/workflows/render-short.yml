@@ -53,7 +53,7 @@ jobs:
       - name: Render 1080x1920 30fps Video on GitHub Runner
         run: |
           FILM_LOWER=$(echo "${{ inputs.film }}" | tr '[:upper:]' '[:lower:]')
-          node scripts/render.mjs --id "${{ inputs.film }}" --name final --film "$FILM_LOWER" --quality "${{ inputs.quality }}" --scale "${{ inputs.scale }}" --gl swangle --concurrency 2
+          node scripts/render.mjs --id "${{ inputs.film }}" --name final --film "$FILM_LOWER" --quality "${{ inputs.quality }}" --scale "${{ inputs.scale }}" --gl swangle --concurrency 4
 
       - name: Mix Original Voiceover (Untouched) + Music + SFX to -14.1 LUFS
         run: |
