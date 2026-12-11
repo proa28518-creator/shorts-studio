@@ -70,3 +70,21 @@
   - `canny_edges_pct`: **4.02%** (up from 3.01%, `+0.91%` margin above `3.11%` — **PASS**)
   - `max_empty_sky_pct`: **12.08%** (preserved `<= 15.0%` — **PASS**)
   - Preserved: Creatorize acting system (`acting.ts`, `specDraw.ts`, `cast.ts`), `timeout-minutes: 60` + `--concurrency 4` in `render-fleet.yml`, and `scripts/merge_shards.py`.
+
+## Round 8 (v11) — Deep Blacks Shadow-Floor Lift (`looks.ts` Only, Post-Run 48812237100)
+
+- **Root Cause (Run 48812237100 measured 17/18 on merged 30fps MP4):**
+  - All v10 fixes passed (`cuts_per_min = 13.9`, `canny_edges_pct = 3.99%`, `cut_on_word_pct = 100.0%`, `max_empty_sky_pct = 12.11%`).
+  - Only `deep_blacks_pct = 6.61%` failed (limit `<= 5.75%`, target `<= 5.0%`). Per-frame video profiling showed `PARADOX_FINALE` (`14b_paradox_payoff_hold`, frames `60.0s–64.5s`) had `29%–31.4%` pixels `< 35`, and `PORCH_EVENING` (`42.5s–52.5s`) had `8.6%–16.5%` pixels `< 35`.
+- **Exact Changes (`src/films/abilene/looks.ts` ONLY — zero changes to `film.ts`, `world.ts`, cuts, camera angles, sky, or Creatorize acting):**
+  - **`PARADOX_FINALE` (affects Shot `14b_paradox_payoff_hold`, `59.32s–64.79s`):** Raised shadow floor (`lift: 0.145 -> 0.218`, `hemiGround: '#1f364c' -> '#4a7094'`, `hemi: 0.88 -> 1.32`, `env: 1.02 -> 1.26`, `lamp: 0.06 -> 0.10`, `contrast: 1.11 -> 1.04`) while keeping cool blue-teal hue (`warm: -0.14`, `liftTint: [0.76, 0.96, 1.22]`). Measured `14a -> 14b` HSV correlation = **`-0.0198`** (`< 0.72` -> cut preserved 100%).
+  - **`PORCH_EVENING` (affects Shots `10`, `11`, `12`, `13`, `14a`, `38.05s–59.32s`):** Raised shadow floor (`lift: 0.142 -> 0.188`, `hemiGround: '#2c294a' -> '#4c4a78'`, `hemi: 0.78 -> 1.06`, `contrast: 1.10 -> 1.05`).
+  - **`PORCH_GOLDEN` (affects Shots `07`, `08`, `25.94s–32.84s`):** Raised `lift: 0.102 -> 0.148`, `hemiGround: '#6c4d52' -> '#88666a'`, `contrast: 1.11 -> 1.06`.
+  - **`PORCH_DAY` (affects Shots `03`, `04`, `05`, `06a`, `6.14s–21.55s`):** Raised `lift: 0.102 -> 0.132`, `contrast: 1.11 -> 1.07`.
+- **Real-Video Verification (`measure_short.py --film abilene --video out/abilene_v11_verify.mp4 --strict`, 1080×1920 merged MP4):**
+  - `deep_blacks_pct`: **`1.17%`** (down from `6.61%`, huge margin below `5.0%` target & `5.75%` gate — **PASS**)
+  - `cuts_per_min`: **`13.85`** (**PASS**)
+  - `canny_edges_pct`: **`3.87%`** (**PASS**, `+0.76%` margin above `3.11%`)
+  - `luma_mean`: **`152.25`** (**PASS**, dead-center inside `142–176`)
+  - `max_empty_sky_pct`: **`12.11%`** (**PASS**)
+  - `cut_on_word_pct`: `100.0%` at 30fps (`film.ts` cut timestamps untouched from Fleet Run `48812237100`).
