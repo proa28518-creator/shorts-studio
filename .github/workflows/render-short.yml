@@ -1,0 +1,86 @@
+name: Render 3D Short (28-Shorts Production Pipeline + Strict Quality Gate)
+
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "Composition ID (e.g. Abilene, Watchmaker, or any new story.json film)"
+        required: true
+        default: "Abilene"
+      quality:
+        description: "Render quality (1 = motion blur production, 0 = fast preview)"
+        required: false
+        default: "1"
+      scale:
+        description: "Resolution scale (1 = full 1080x1920, 0.5 = half preview)"
+        required: false
+        default: "1"
+
+jobs:
+  render-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & Chromium system libs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Install Node & Python packages
+        run: |
+          npm ci || npm install
+          pip install --quiet pillow numpy opencv-python-headless
+
+      - name: Auto-sync story.json films & Typecheck
+        run: |
+          node scripts/sync_films.mjs
+          npm run typecheck
+
+      - name: Render 1080x1920 30fps Video on GitHub Runner
+        run: |
+          FILM_LOWER=$(echo "${{ inputs.film }}" | tr '[:upper:]' '[:lower:]')
+          node scripts/render.mjs --id "${{ inputs.film }}" --name final --film "$FILM_LOWER" --quality "${{ inputs.quality }}" --scale "${{ inputs.scale }}" --gl swangle --concurrency 4
+
+      - name: Mix Original Voiceover (Untouched) + Music + SFX to -14.1 LUFS
+        run: |
+          FILM_LOWER=$(echo "${{ inputs.film }}" | tr '[:upper:]' '[:lower:]')
+          if [ -f "public/$FILM_LOWER/voice.wav" ]; then
+            python3 scripts/mix.py --film "$FILM_LOWER" --video "out/$FILM_LOWER/final.mp4" --out "out/$FILM_LOWER/${FILM_LOWER}_final_with_audio.mp4"
+          else
+            cp "out/$FILM_LOWER/final.mp4" "out/$FILM_LOWER/${FILM_LOWER}_final_with_audio.mp4"
+          fi
+
+      - name: Strict Above-Median Measurement Gate (Measured Directly From Final MP4)
+        run: |
+          FILM_LOWER=$(echo "${{ inputs.film }}" | tr '[:upper:]' '[:lower:]')
+          python3 scripts/measure_short.py \
+            --film "$FILM_LOWER" \
+            --video "out/$FILM_LOWER/${FILM_LOWER}_final_with_audio.mp4" \
+            --out-md "out/$FILM_LOWER/measurement_report.md" \
+            --out-json "out/$FILM_LOWER/measurement_report.json" \
+            --strict
+          cat "out/$FILM_LOWER/measurement_report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Final Video & Measurement Report (Only After Strict Gate Passes)
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ inputs.film }}-${{ github.run_number }}
+          path: |
+            out/*/*_final_with_audio.mp4
+            out/*/measurement_report.md
+            out/*/measurement_report.json
+          retention-days: 30

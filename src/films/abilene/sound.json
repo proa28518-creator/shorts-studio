@@ -1,0 +1,90 @@
+{
+  "bed": "music.mp3",
+  "bed_under": 18.0,
+  "music_start": 0.0,
+  "lufs": -14.1,
+  "ceiling_db": -1.5,
+  "end": "last+0.45",
+  "events": [
+    [
+      "car_desert.wav",
+      0.6,
+      0.6,
+      -12.0,
+      null,
+      0.3
+    ],
+    [
+      "whoosh_cut.wav",
+      6.14,
+      0.2,
+      -13.0,
+      null,
+      0.1
+    ],
+    [
+      "domino_clack.wav",
+      12.6,
+      0.05,
+      -10.0,
+      null,
+      0.1
+    ],
+    [
+      "ding_idea.wav",
+      15.5,
+      0.02,
+      -11.0,
+      null,
+      0.2
+    ],
+    [
+      "horn_1958.wav",
+      21.5,
+      0.1,
+      -13.0,
+      null,
+      0.15
+    ],
+    [
+      "sizzle_food.wav",
+      35.2,
+      0.2,
+      -12.0,
+      null,
+      0.2
+    ],
+    [
+      "whoosh_cut.wav",
+      37.52,
+      0.2,
+      -13.0,
+      null,
+      0.1
+    ],
+    [
+      "confession_hit.wav",
+      42.3,
+      0.05,
+      -10.0,
+      null,
+      0.15
+    ],
+    [
+      "confession_hit.wav",
+      51.9,
+      0.05,
+      -10.0,
+      null,
+      0.15
+    ],
+    [
+      "paper_rustle.wav",
+      55.2,
+      0.18,
+      -11.0,
+      null,
+      0.15
+    ]
+  ]
+}

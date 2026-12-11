@@ -1,0 +1,958 @@
+{
+  "id": "Watchmaker",
+  "title": "ساعة الصفر — إثبات عمومية الأداة",
+  "language": "ar",
+  "cast": {
+    "inspector": {
+      "spec": "inspector",
+      "height": 1.56
+    },
+    "engineer": {
+      "spec": "engineer",
+      "height": 1.52
+    },
+    "ruby": {
+      "spec": "ruby",
+      "height": 1.48
+    },
+    "tycoon": {
+      "spec": "tycoon",
+      "height": 1.58
+    }
+  },
+  "world": {
+    "seed": 1928,
+    "groundColor": "#62606e",
+    "groundMaterial": "stone",
+    "stages": [
+      {
+        "id": "street",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "props": [
+          {
+            "type": "road",
+            "pos": [
+              0,
+              0,
+              -10
+            ],
+            "size": [
+              7.8,
+              0.02,
+              120
+            ],
+            "material": "asphalt"
+          },
+          {
+            "type": "building",
+            "pos": [
+              -6.8,
+              0,
+              -4.5
+            ],
+            "size": [
+              6.5,
+              4.8,
+              5.2
+            ],
+            "color": "#c2765c",
+            "accent": "#523c48",
+            "material": "plaster"
+          },
+          {
+            "type": "building",
+            "pos": [
+              6.8,
+              0,
+              -6.0
+            ],
+            "size": [
+              6.5,
+              5.0,
+              5.2
+            ],
+            "color": "#64849c",
+            "accent": "#3a4a5a",
+            "material": "clapboard"
+          },
+          {
+            "type": "building",
+            "pos": [
+              0,
+              0,
+              -18.0
+            ],
+            "size": [
+              14.0,
+              6.2,
+              4.8
+            ],
+            "color": "#8c7a6c",
+            "accent": "#463a3e",
+            "material": "stone"
+          },
+          {
+            "type": "sign",
+            "pos": [
+              -3.0,
+              3.1,
+              -2.0
+            ],
+            "rotY": 0.2,
+            "size": [
+              2.2,
+              0.95,
+              0.12
+            ],
+            "title": "CHRONOS",
+            "subtitle": "CLOCKS • 1928",
+            "bgColor": "#1b2848",
+            "accent": "#f0c858",
+            "textColor": "#ffffff",
+            "accentTextColor": "#ffd866"
+          },
+          {
+            "type": "car",
+            "pos": [
+              0.4,
+              0,
+              0
+            ],
+            "color": "#b82e2a",
+            "accent": "#f4ecd8"
+          },
+          {
+            "type": "fence",
+            "pos": [
+              -4.4,
+              0,
+              4.0
+            ],
+            "count": 9
+          },
+          {
+            "type": "poles",
+            "pos": [
+              4.6,
+              0,
+              6.0
+            ],
+            "count": 5
+          },
+          {
+            "type": "lamp",
+            "pos": [
+              -3.4,
+              3.4,
+              2.2
+            ],
+            "color": "#ffc672",
+            "emissive": 15
+          },
+          {
+            "type": "crate",
+            "pos": [
+              -3.4,
+              0,
+              -0.6
+            ],
+            "size": [
+              0.85,
+              0.75,
+              0.85
+            ],
+            "color": "#8e5c38",
+            "material": "wood"
+          },
+          {
+            "type": "crate",
+            "pos": [
+              -3.3,
+              0.75,
+              -0.55
+            ],
+            "size": [
+              0.6,
+              0.55,
+              0.6
+            ],
+            "color": "#a87246",
+            "material": "wood"
+          },
+          {
+            "type": "tree",
+            "pos": [
+              4.8,
+              0,
+              1.5
+            ],
+            "color": "#457a4a",
+            "accent": "#669c56",
+            "scale": 1.15
+          },
+          {
+            "type": "tree",
+            "pos": [
+              -5.0,
+              0,
+              4.8
+            ],
+            "color": "#457a4a",
+            "accent": "#669c56",
+            "scale": 1.05
+          }
+        ]
+      },
+      {
+        "id": "workshop",
+        "origin": [
+          40,
+          0,
+          0
+        ],
+        "props": [
+          {
+            "type": "floor_zone",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              12,
+              0.02,
+              10
+            ],
+            "material": "checker",
+            "color": "#dfd4bc",
+            "accent": "#564236"
+          },
+          {
+            "type": "building",
+            "pos": [
+              0,
+              0,
+              -5.8
+            ],
+            "size": [
+              12,
+              5.6,
+              4.8
+            ],
+            "color": "#e2d4b8",
+            "accent": "#644430",
+            "material": "subway_tile"
+          },
+          {
+            "type": "bookshelf",
+            "pos": [
+              -2.8,
+              0,
+              -3.0
+            ],
+            "size": [
+              2.2,
+              2.8,
+              0.55
+            ]
+          },
+          {
+            "type": "bookshelf",
+            "pos": [
+              2.8,
+              0,
+              -3.0
+            ],
+            "size": [
+              2.2,
+              2.8,
+              0.55
+            ]
+          },
+          {
+            "type": "bookshelf",
+            "pos": [
+              -4.8,
+              0,
+              -0.5
+            ],
+            "rotY": 1.57,
+            "size": [
+              2.4,
+              2.6,
+              0.55
+            ]
+          },
+          {
+            "type": "bookshelf",
+            "pos": [
+              4.8,
+              0,
+              -0.5
+            ],
+            "rotY": -1.57,
+            "size": [
+              2.4,
+              2.6,
+              0.55
+            ]
+          },
+          {
+            "type": "clock",
+            "pos": [
+              0,
+              2.65,
+              -3.2
+            ],
+            "size": [
+              1.3,
+              1.3,
+              0.12
+            ],
+            "color": "#e0b044"
+          },
+          {
+            "type": "clock",
+            "pos": [
+              -1.4,
+              2.55,
+              -3.2
+            ],
+            "size": [
+              0.85,
+              0.85,
+              0.12
+            ],
+            "color": "#c88e3a"
+          },
+          {
+            "type": "clock",
+            "pos": [
+              1.4,
+              2.55,
+              -3.2
+            ],
+            "size": [
+              0.85,
+              0.85,
+              0.12
+            ],
+            "color": "#c88e3a"
+          },
+          {
+            "type": "sign",
+            "pos": [
+              0,
+              3.62,
+              -3.22
+            ],
+            "size": [
+              2.9,
+              0.68,
+              0.08
+            ],
+            "title": "ZERO HOUR",
+            "bgColor": "#7c2624",
+            "accent": "#f4d068",
+            "textColor": "#fff8e4"
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0,
+              0,
+              0.6
+            ],
+            "size": [
+              2.4,
+              0.76,
+              1.0
+            ],
+            "color": "#644028",
+            "material": "wood"
+          },
+          {
+            "type": "chair",
+            "pos": [
+              -1.8,
+              0,
+              0.5
+            ],
+            "rotY": 0.45
+          },
+          {
+            "type": "chair",
+            "pos": [
+              1.8,
+              0,
+              0.5
+            ],
+            "rotY": -0.45
+          },
+          {
+            "type": "crate",
+            "pos": [
+              -2.6,
+              0,
+              1.8
+            ],
+            "size": [
+              0.75,
+              0.7,
+              0.75
+            ],
+            "color": "#8e5c38",
+            "material": "wood"
+          },
+          {
+            "type": "crate",
+            "pos": [
+              2.6,
+              0,
+              1.8
+            ],
+            "size": [
+              0.75,
+              0.7,
+              0.75
+            ],
+            "color": "#8e5c38",
+            "material": "wood"
+          },
+          {
+            "type": "lamp",
+            "pos": [
+              2.35,
+              3.65,
+              0.9
+            ],
+            "color": "#ffd288",
+            "emissive": 9
+          }
+        ]
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "01_street_arrival",
+      "atWord": "في",
+      "look": "sunset_warm",
+      "camFrom": [
+        4.8,
+        2.75,
+        9.6
+      ],
+      "camTo": [
+        3.8,
+        2.45,
+        8.2
+      ],
+      "tgtFrom": [
+        -0.3,
+        1.15,
+        -0.8
+      ],
+      "tgtTo": [
+        -0.2,
+        1.05,
+        -0.4
+      ],
+      "fovFrom": 52,
+      "fovTo": 48,
+      "hand": 0.9,
+      "actors": [
+        {
+          "role": "tycoon",
+          "pos": [
+            -0.04,
+            0.36,
+            0.42
+          ],
+          "face": "smug",
+          "arms": "down",
+          "turn": 0.05,
+          "turnTo": 0.25
+        },
+        {
+          "role": "ruby",
+          "pos": [
+            0.68,
+            0.4,
+            -0.68
+          ],
+          "face": "worried",
+          "arms": "cross",
+          "armsFrom": "down",
+          "turn": -0.1,
+          "turnTo": -0.25
+        },
+        {
+          "role": "inspector",
+          "pos": [
+            1.85,
+            0.02,
+            3.6
+          ],
+          "posTo": [
+            1.55,
+            0.02,
+            3.2
+          ],
+          "face": "determined",
+          "arms": "hips",
+          "turn": 0.3,
+          "turnTo": 0.45,
+          "walkSpeed": 1.8
+        }
+      ],
+      "fStop": 8.0
+    },
+    {
+      "id": "02_inspector_closeup",
+      "atWord": "1928",
+      "look": "night_lamp",
+      "camFrom": [
+        -1.55,
+        1.48,
+        5.55
+      ],
+      "camTo": [
+        -1.8,
+        1.42,
+        4.95
+      ],
+      "tgtFrom": [
+        -2.0,
+        1.32,
+        1.7
+      ],
+      "tgtTo": [
+        -2.0,
+        1.28,
+        1.7
+      ],
+      "fovFrom": 44,
+      "fovTo": 42,
+      "hand": 1.1,
+      "aperture": 2.8,
+      "actors": [
+        {
+          "role": "inspector",
+          "pos": [
+            -2.15,
+            0.02,
+            1.7
+          ],
+          "posTo": [
+            -1.95,
+            0.02,
+            1.7
+          ],
+          "face": "determined",
+          "arms": "point",
+          "armsFrom": "hips",
+          "turn": 0.15,
+          "turnTo": 0.3,
+          "talk": true
+        }
+      ],
+      "fStop": 2.8
+    },
+    {
+      "id": "03_workshop_wide",
+      "atWord": "دخلوا",
+      "look": "indoor_cozy",
+      "dissolve": true,
+      "camFrom": [
+        39.2,
+        2.65,
+        9.2
+      ],
+      "camTo": [
+        40.5,
+        2.4,
+        8.2
+      ],
+      "tgtFrom": [
+        40.0,
+        1.2,
+        -0.5
+      ],
+      "tgtTo": [
+        40.0,
+        1.1,
+        -0.2
+      ],
+      "fovFrom": 52,
+      "fovTo": 48,
+      "hand": 0.75,
+      "actors": [
+        {
+          "role": "engineer",
+          "pos": [
+            40.0,
+            0.02,
+            -0.45
+          ],
+          "posTo": [
+            40.2,
+            0.02,
+            -0.35
+          ],
+          "face": "smirk",
+          "arms": "raise",
+          "armsFrom": "hips",
+          "turn": -0.1,
+          "turnTo": 0.15
+        },
+        {
+          "role": "inspector",
+          "pos": [
+            38.9,
+            0.02,
+            1.95
+          ],
+          "posTo": [
+            39.1,
+            0.02,
+            1.75
+          ],
+          "face": "worried",
+          "arms": "shrug",
+          "turn": 0.35,
+          "turnTo": 0.25,
+          "walkSpeed": 1.6
+        },
+        {
+          "role": "ruby",
+          "pos": [
+            41.1,
+            0.02,
+            1.15
+          ],
+          "posTo": [
+            40.9,
+            0.02,
+            1.05
+          ],
+          "face": "shock",
+          "arms": "up",
+          "armsFrom": "down",
+          "turn": -0.35,
+          "turnTo": -0.2
+        }
+      ],
+      "fStop": 8.0
+    },
+    {
+      "id": "04_engineer_explains",
+      "atWord": "المهندس",
+      "look": "indoor_cozy",
+      "camFrom": [
+        40.45,
+        1.42,
+        2.85
+      ],
+      "camTo": [
+        40.15,
+        1.38,
+        2.35
+      ],
+      "tgtFrom": [
+        40.0,
+        0.95,
+        -0.5
+      ],
+      "tgtTo": [
+        40.0,
+        0.95,
+        -0.5
+      ],
+      "fovFrom": 42,
+      "fovTo": 40,
+      "hand": 1.0,
+      "aperture": 3.0,
+      "actors": [
+        {
+          "role": "engineer",
+          "pos": [
+            40.1,
+            0.02,
+            -0.5
+          ],
+          "posTo": [
+            39.95,
+            0.02,
+            -0.4
+          ],
+          "face": "smug",
+          "arms": "point",
+          "armsFrom": "hips",
+          "turn": -0.15,
+          "turnTo": 0.15,
+          "talk": true
+        }
+      ],
+      "fStop": 2.8
+    },
+    {
+      "id": "05_ruby_shock",
+      "atWord": "روبي",
+      "look": "indoor_cozy",
+      "camFrom": [
+        41.35,
+        1.22,
+        4.3
+      ],
+      "camTo": [
+        41.15,
+        1.18,
+        3.8
+      ],
+      "tgtFrom": [
+        41.1,
+        0.85,
+        1.35
+      ],
+      "tgtTo": [
+        41.1,
+        0.85,
+        1.35
+      ],
+      "fovFrom": 40,
+      "fovTo": 38,
+      "hand": 1.15,
+      "aperture": 3.0,
+      "actors": [
+        {
+          "role": "ruby",
+          "pos": [
+            41.25,
+            0.02,
+            1.35
+          ],
+          "posTo": [
+            41.05,
+            0.02,
+            1.35
+          ],
+          "face": "angry",
+          "arms": "flail",
+          "armsFrom": "up",
+          "emanata": 0.85,
+          "turn": -0.25,
+          "turnTo": 0.05,
+          "talk": true
+        }
+      ],
+      "fStop": 2.8
+    },
+    {
+      "id": "06_tycoon_confronts",
+      "atWord": "لكن",
+      "look": "indoor_cozy",
+      "camFrom": [
+        38.65,
+        1.4,
+        4.3
+      ],
+      "camTo": [
+        38.9,
+        1.36,
+        3.75
+      ],
+      "tgtFrom": [
+        38.85,
+        0.92,
+        1.3
+      ],
+      "tgtTo": [
+        38.85,
+        0.92,
+        1.3
+      ],
+      "fovFrom": 42,
+      "fovTo": 40,
+      "hand": 1.2,
+      "actors": [
+        {
+          "role": "tycoon",
+          "pos": [
+            38.65,
+            0.02,
+            1.3
+          ],
+          "posTo": [
+            38.95,
+            0.02,
+            1.3
+          ],
+          "face": "angry",
+          "arms": "point",
+          "armsFrom": "hips",
+          "emanata": 0.9,
+          "turn": 0.15,
+          "turnTo": 0.35,
+          "talk": true
+        }
+      ],
+      "fStop": 2.8
+    },
+    {
+      "id": "07_clocks_reveal",
+      "atWord": "وساعتها",
+      "look": "indoor_cozy",
+      "camFrom": [
+        40.0,
+        2.55,
+        8.2
+      ],
+      "camTo": [
+        40.2,
+        2.75,
+        9.4
+      ],
+      "tgtFrom": [
+        40.0,
+        1.25,
+        -0.5
+      ],
+      "tgtTo": [
+        40.0,
+        1.15,
+        -0.3
+      ],
+      "fovFrom": 50,
+      "fovTo": 54,
+      "ease": "out",
+      "hand": 0.65,
+      "actors": [
+        {
+          "role": "engineer",
+          "pos": [
+            40.0,
+            0.02,
+            -0.45
+          ],
+          "face": "laugh",
+          "arms": "up",
+          "armsFrom": "hips",
+          "turn": -0.1,
+          "turnTo": 0.15,
+          "posTo": [
+            40.15,
+            0.02,
+            -0.35
+          ]
+        },
+        {
+          "role": "inspector",
+          "pos": [
+            39.35,
+            0.02,
+            1.35
+          ],
+          "posTo": [
+            39.5,
+            0.02,
+            1.25
+          ],
+          "face": "laugh",
+          "arms": "point",
+          "armsFrom": "hips",
+          "turn": 0.25,
+          "turnTo": 0.4
+        },
+        {
+          "role": "ruby",
+          "pos": [
+            40.95,
+            0.02,
+            0.75
+          ],
+          "posTo": [
+            40.8,
+            0.02,
+            0.65
+          ],
+          "face": "smirk",
+          "arms": "hips",
+          "turn": -0.25,
+          "turnTo": -0.4
+        },
+        {
+          "role": "tycoon",
+          "pos": [
+            38.6,
+            0.02,
+            1.95
+          ],
+          "posTo": [
+            38.45,
+            0.02,
+            1.85
+          ],
+          "face": "shock",
+          "arms": "flail",
+          "armsFrom": "down",
+          "emanata": 1.0,
+          "turn": 0.35,
+          "turnTo": 0.15,
+          "walkSpeed": 1.9
+        }
+      ],
+      "fStop": 8.0
+    }
+  ],
+  "propScaleTable": {
+    "character_ref": {
+      "realHeightM": 1.5,
+      "modelHeightM": 1.5,
+      "ratioOfCharPct": 100.0,
+      "deviationPct": 0.0
+    },
+    "mug": {
+      "realHeightM": 0.09,
+      "modelHeightM": 0.09,
+      "ratioOfCharPct": 6.0,
+      "deviationPct": 0.0
+    },
+    "desk": {
+      "realHeightM": 0.76,
+      "modelHeightM": 0.76,
+      "ratioOfCharPct": 50.7,
+      "deviationPct": 0.0
+    },
+    "chair": {
+      "realHeightM": 0.85,
+      "modelHeightM": 0.85,
+      "ratioOfCharPct": 56.7,
+      "deviationPct": 0.0
+    },
+    "crate": {
+      "realHeightM": 0.7,
+      "modelHeightM": 0.7,
+      "ratioOfCharPct": 46.7,
+      "deviationPct": 0.0
+    },
+    "clock_wall": {
+      "realHeightM": 0.9,
+      "modelHeightM": 0.9,
+      "ratioOfCharPct": 60.0,
+      "deviationPct": 0.0
+    },
+    "vintage_car": {
+      "realHeightM": 1.48,
+      "modelHeightM": 1.48,
+      "ratioOfCharPct": 98.7,
+      "deviationPct": 0.0
+    }
+  },
+  "voiceStatus": "code_proof_no_voice",
+  "note": "إثبات عمومية الكود والبصريات بدون فويس خارجي؛ ملف sound.json مرفق وجاهز لإضافة أي فويس عربي مباشرة"
+}

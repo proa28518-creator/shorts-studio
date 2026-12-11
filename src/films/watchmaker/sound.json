@@ -1,0 +1,31 @@
+{
+  "film": "watchmaker",
+  "voiceStatus": "code_proof_no_voice",
+  "targetLufs": -14.1,
+  "musicBed": {
+    "mood": "vintage_mystery_ticking",
+    "gainDb": -18.5
+  },
+  "sfxCues": [
+    {
+      "shot": "01_street_arrival",
+      "atSec": 0.0,
+      "sfx": "vintage_car_idle_and_stop"
+    },
+    {
+      "shot": "02_inspector_closeup",
+      "atSec": 2.5,
+      "sfx": "footsteps_cobblestone_and_whoosh"
+    },
+    {
+      "shot": "03_workshop_wide",
+      "atSec": 7.5,
+      "sfx": "wooden_door_creak_and_clock_ticks"
+    },
+    {
+      "shot": "07_clocks_reveal",
+      "atSec": 25.0,
+      "sfx": "grand_clock_chime_reveal"
+    }
+  ]
+}
