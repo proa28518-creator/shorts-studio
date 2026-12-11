@@ -6,6 +6,7 @@
 // drafts look brighter and sharper than the real thing. --from/--to render a frame range (30 fps) for a quick look.
 // The first render downloads Remotion's headless browser (about 130 MB) once.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
@@ -40,7 +41,7 @@ try {
     outputLocation: output,
     inputProps,
     chromiumOptions,
-    concurrency: Number(opt('--concurrency', 2)),
+    concurrency: Math.max(1, Math.min(Number(opt('--concurrency', 4)), os.cpus().length)),
     timeoutInMilliseconds: 180000,
     frameRange: from !== null ? [Number(from), Number(to ?? composition.durationInFrames - 1)] : null,
     onProgress: ({ progress }) => {
